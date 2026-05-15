@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Simulator — Lipid Rounds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue: #185FA5; --blue-light: #E6F1FB; --blue-mid: #378ADD;
+    --text: #1a1a1a; --text-muted: #6b6b6b; --border: rgba(0,0,0,0.1);
+    --bg: #fafaf8; --white: #ffffff; --radius: 12px;
+    --success-bg: #EAF3DE; --success-text: #3B6D11; --success-border: rgba(59,109,17,0.2);
+    --warn-bg: #FAEEDA; --warn-text: #854F0B; --warn-border: rgba(133,79,11,0.2);
+    --danger-bg: #FCEBEB; --danger-text: #A32D2D; --danger-border: rgba(163,45,45,0.2);
+  }
+  body { font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--bg); line-height: 1.7; }
+  nav {
+    position: sticky; top: 0; background: rgba(250,250,248,0.92);
+    backdrop-filter: blur(8px); border-bottom: 0.5px solid var(--border);
+    padding: 0 2rem; display: flex; align-items: center;
+    justify-content: space-between; height: 58px; z-index: 100;
+  }
+  .nav-brand { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--text); text-decoration: none; }
+  .nav-back { font-size: 14px; color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 6px; }
+  .nav-back:hover { color: var(--text); }
+  .page-header { max-width: 800px; margin: 0 auto; padding: 3rem 2rem 1.5rem; }
+  .page-title { font-family: 'DM Serif Display', serif; font-size: 1.75rem; font-weight: 400; margin-bottom: 6px; }
+  .page-sub { font-size: 15px; color: var(--text-muted); }
+  .main { max-width: 800px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+  .level-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .level-label { font-size: 14px; color: var(--text-muted); }
+  .level-btn { font-size: 13px; padding: 7px 18px; border-radius: 20px; border: 0.5px solid var(--border); background: var(--white); color: var(--text-muted); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .level-btn.active { background: var(--blue-light); color: var(--blue); border-color: transparent; font-weight: 500; }
+
+  .case-card { background: var(--white); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; border-left: 3px solid var(--blue-mid); }
+  .case-card-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 8px; }
+  .case-text { font-size: 15px; color: var(--text); line-height: 1.75; }
+  .labs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .lab { font-size: 13px; padding: 4px 12px; border-radius: 20px; border: 0.5px solid var(--border); background: var(--white); color: var(--text); }
+  .lab.abnormal { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+  .lab.high { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+
+  .steps { display: flex; gap: 8px; align-items: center; margin-bottom: 1.25rem; }
+  .step-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
+  .step-dot.active { background: var(--blue-mid); }
+  .step-dot.done { background: var(--success-text); }
+  .step-label { font-size: 13px; color: var(--text-muted); margin-left: 6px; }
+
+  .q-card { background: var(--white); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; }
+  .q-text { font-size: 16px; font-weight: 500; color: var(--text); line-height: 1.6; margin-bottom: 10px; }
+  .q-hint { font-size: 14px; color: var(--text-muted); font-style: italic; margin-bottom: 14px; padding: 10px 14px; background: var(--bg); border-radius: 8px; border-left: 2px solid var(--border); }
+  .prior-answer { font-size: 13px; color: var(--text-muted); margin-top: 10px; padding: 10px 14px; background: var(--bg); border-radius: 8px; border: 0.5px solid var(--border); }
+  .prior-answer-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .prior-answer-text { color: var(--text); }
+
+  .fb-card { border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; border: 0.5px solid; }
+  .fb-good { background: var(--success-bg); border-color: var(--success-border); }
+  .fb-partial { background: var(--warn-bg); border-color: var(--warn-border); }
+  .fb-improve { background: var(--danger-bg); border-color: var(--danger-border); }
+  .fb-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .fb-label-good { color: var(--success-text); }
+  .fb-label-partial { color: var(--warn-text); }
+  .fb-label-improve { color: var(--danger-text); }
+  .fb-text { font-size: 15px; color: var(--text); line-height: 1.75; }
+
+  textarea { width: 100%; min-height: 100px; padding: 12px 14px; font-size: 15px; font-family: 'DM Sans', sans-serif; border: 0.5px solid var(--border); border-radius: 10px; background: var(--white); color: var(--text); resize: vertical; line-height: 1.6; outline: none; transition: border-color 0.15s; }
+  textarea:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(55,138,221,0.12); }
+
+  .action-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .btn-primary { padding: 11px 24px; background: var(--blue); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary { padding: 11px 20px; background: var(--white); color: var(--text-muted); border: 0.5px solid var(--border); border-radius: 8px; font-size: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .btn-secondary:hover { background: var(--bg); }
+
+  .dots-loading { display: inline-flex; gap: 5px; align-items: center; }
+  .dots-loading span { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-mid); animation: bonce 1.2s infinite; }
+  .dots-loading span:nth-child(2) { animation-delay: 0.2s; }
+  .dots-loading span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bonce { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+  .loading-text { font-size: 14px; color: var(--text-muted); display: flex; align-items: center; gap: 10px; }
+
+  .complete-card { background: var(--success-bg); border: 0.5px solid var(--success-border); border-radius: var(--radius); padding: 2rem; text-align: center; margin-top: 1rem; }
+  .complete-title { font-family: 'DM Serif Display', serif; font-size: 1.5rem; font-weight: 400; color: var(--success-text); margin-bottom: 10px; }
+  .complete-text { font-size: 15px; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .complete-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 1.5rem 0; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-brand">Lipid Rounds</a>
+  <a href="index.html" class="nav-back">← Back to home</a>
+</nav>
+
+<div class="page-header">
+  <div class="page-title">Case-based reasoning simulator</div>
+  <div class="page-sub">Three-question structured case · AI-generated, guideline-referenced feedback · Select your learner level below</div>
+</div>
+
+<div class="main">
+  <div class="level-row">
+    <span class="level-label">Learner level:</span>
+    <button class="level-btn active" id="btn-pgy3" onclick="setLevel('pgy3')">PGY3 Internal Medicine</button>
+    <button class="level-btn" id="btn-fellow" onclick="setLevel('fellow')">Endocrinology Fellow</button>
+  </div>
+  <div id="content"></div>
+</div>
+
+<script>
+const API = "https://api.anthropic.com/v1/messages";
+
+const CASES = {
+  pgy3: {
+    title: "Case A — Cardiovascular risk assessment",
+    vignette: "A 58-year-old man with hypertension and type 2 diabetes presents for routine follow-up. He is a non-smoker with no prior cardiovascular events. His mother had an MI at age 65. He takes metformin and ramipril. BMI 29 kg/m².",
+    labs: [
+      { name: "LDL-C 3.4 mmol/L", flag: "abnormal" }, { name: "HDL-C 0.9 mmol/L", flag: "abnormal" },
+      { name: "TG 2.1 mmol/L", flag: "high" }, { name: "TC 5.8 mmol/L", flag: "high" },
+      { name: "HbA1c 7.9%", flag: "abnormal" }, { name: "eGFR 72 mL/min", flag: "" },
+      { name: "ALT 28 U/L", flag: "" }, { name: "TSH 1.8 mIU/L", flag: "" }
+    ],
+    questions: [
+      { q: "How would you classify this patient's cardiovascular risk, and what is his LDL-C target according to the CCS 2021 guidelines?", hint: "Consider what makes a patient 'high risk' vs 'very high risk' in the CCS framework. T2DM with additional risk factors matters here.", focus: "CCS 2021 risk stratification, high-risk criteria, LDL-C target ≤1.8 mmol/L and ≥50% reduction" },
+      { q: "You decide to initiate statin therapy. Which statin and dose would you choose, and why? What baseline monitoring do you need before starting?", hint: "Think about statin intensity relative to the target, and any patient-specific factors that would influence your choice or monitoring.", focus: "High-intensity statin selection, baseline ALT/CK, eGFR considerations, glucose monitoring" },
+      { q: "At 3 months, his LDL-C is 2.2 mmol/L on high-intensity statin. He reports mild myalgias — no CK elevation. How do you manage this?", hint: "Address the myalgias first using the SAMS framework, then plan your escalation strategy for LDL-C not at target.", focus: "SAMS workup, statin switch/dose reduction, add ezetimibe, PCSK9 inhibitor eligibility" }
+    ]
+  },
+  fellow: {
+    title: "Case B — Familial hypercholesterolemia",
+    vignette: "A 44-year-old woman is referred for persistently elevated LDL-C despite maximal statin therapy. No prior CVD, non-smoker. Father had MI at 48; sister has elevated LDL-C. She has been on rosuvastatin 40 mg for 2 years with no muscle symptoms. Xanthomas noted by her dermatologist.",
+    labs: [
+      { name: "LDL-C 5.2 mmol/L", flag: "abnormal" }, { name: "HDL-C 1.4 mmol/L", flag: "" },
+      { name: "TG 1.0 mmol/L", flag: "" }, { name: "TC 7.1 mmol/L", flag: "abnormal" },
+      { name: "Lp(a) 180 nmol/L", flag: "abnormal" }, { name: "eGFR 88 mL/min", flag: "" },
+      { name: "ALT 22 U/L", flag: "" }, { name: "TSH 2.1 mIU/L", flag: "" }
+    ],
+    questions: [
+      { q: "What is the most likely diagnosis? Apply the Dutch Lipid Clinic Network (DLCN) criteria systematically. What additional history and investigations would you obtain?", hint: "Work through the DLCN scoring categories: LDL-C level, family history, clinical history (premature CVD), physical exam findings, and genetic testing. What is the score threshold for 'definite' FH?", focus: "HeFH diagnosis, DLCN scoring, physical exam for xanthelasma/arcus/tendon xanthomas, genetic testing rationale" },
+      { q: "Outline your treatment strategy. She is already on maximal statin. What would you add, in what sequence? What are her LDL-C targets, and how do you address the elevated Lp(a)?", hint: "Build the treatment ladder step by step. Consider Ontario formulary access criteria for PCSK9 inhibitors. Lp(a) is a separate therapeutic target — what is available now versus in clinical trials?", focus: "Ezetimibe, PCSK9 inhibitor (evolocumab/alirocumab), inclisiran, LDL target <2.5 or 50% reduction, Lp(a) management, pelacarsen trials" },
+      { q: "What are the implications of this diagnosis for her family? How would you approach cascade screening, and what do you tell her about her children's risk and when to treat them?", hint: "Think about the inheritance pattern, who gets tested, at what age, and what threshold triggers pharmacotherapy in pediatric FH.", focus: "Autosomal dominant inheritance, cascade screening of first-degree relatives, pediatric FH screening from age 2-9, treatment threshold LDL ≥4.9 from age 8-10" }
+    ]
+  }
+};
+
+let state = { level: 'pgy3', step: 0, answers: [], feedbacks: [], loading: false };
+
+function setLevel(l) {
+  state = { level: l, step: 0, answers: [], feedbacks: [], loading: false };
+  document.getElementById('btn-pgy3').className = 'level-btn' + (l === 'pgy3' ? ' active' : '');
+  document.getElementById('btn-fellow').className = 'level-btn' + (l === 'fellow' ? ' active' : '');
+  render();
+}
+
+function render() {
+  const c = CASES[state.level];
+  const total = c.questions.length;
+  let html = '';
+
+  html += `<div class="case-card">
+    <div class="case-card-label">${c.title}</div>
+    <div class="case-text">${c.vignette}</div>
+    <div class="labs">${c.labs.map(l => `<span class="lab ${l.flag}">${l.name}</span>`).join('')}</div>
+  </div>`;
+
+  const dots = c.questions.map((_, i) => {
+    let cls = 'step-dot';
+    if (i < state.step) cls += ' done';
+    else if (i === state.step) cls += ' active';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+  html += `<div class="steps">${dots}<span class="step-label">Question ${Math.min(state.step+1, total)} of ${total}</span></div>`;
+
+  for (let i = 0; i <= state.step && i < total; i++) {
+    const q = c.questions[i];
+    html += `<div class="q-card">
+      <div class="q-text">Q${i+1}. ${q.q}</div>
+      ${i === state.step && !state.feedbacks[i] ? `<div class="q-hint">💡 ${q.hint}</div>` : ''}
+      ${state.answers[i] ? `<div class="prior-answer"><div class="prior-answer-label">Your response</div><div class="prior-answer-text">${state.answers[i]}</div></div>` : ''}
+    </div>`;
+
+    if (state.feedbacks[i]) {
+      const fb = state.feedbacks[i];
+      html += `<div class="fb-card ${fb.cls}"><div class="fb-label ${fb.lcls}">${fb.label}</div><div class="fb-text">${fb.text}</div></div>`;
+    }
+  }
+
+  if (state.step < total && !state.feedbacks[state.step]) {
+    html += `<textarea id="ans" placeholder="Type your clinical reasoning here…"></textarea>
+    <div class="action-row">
+      <button class="btn-primary" onclick="submit()" ${state.loading ? 'disabled' : ''}>Submit response</button>
+      ${state.loading ? `<div class="loading-text"><div class="dots-loading"><span></span><span></span><span></span></div> Generating feedback…</div>` : ''}
+    </div>`;
+  }
+
+  if (state.feedbacks[state.step] !== undefined && state.step < total - 1) {
+    html += `<div class="action-row" style="margin-top:1rem"><button class="btn-primary" onclick="next()">Next question →</button></div>`;
+  }
+
+  if (state.feedbacks.length === total) {
+    html += `<div class="divider"></div>
+    <div class="complete-card">
+      <div class="complete-title">Case complete</div>
+      <div class="complete-text">You have worked through all three questions. Review the feedback above, then try the other learner level or use the Socratic tutor for deeper dialogue on any question.</div>
+      <div class="complete-actions">
+        <button class="btn-secondary" onclick="restart()">Restart this case</button>
+        <button class="btn-secondary" onclick="setLevel(state.level === 'pgy3' ? 'fellow' : 'pgy3')">Try ${state.level === 'pgy3' ? 'fellow' : 'PGY3'} case</button>
+        <a href="feedback-tutor.html" class="btn-primary" style="text-decoration:none">Open Socratic tutor</a>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('content').innerHTML = html;
+}
+
+async function submit() {
+  const el = document.getElementById('ans');
+  if (!el || !el.value.trim()) return;
+  const answer = el.value.trim();
+  state.answers[state.step] = answer;
+  state.loading = true;
+  render();
+
+  const c = CASES[state.level];
+  const q = c.questions[state.step];
+  const lv = state.level === 'pgy3' ? 'PGY3 Internal Medicine resident' : 'Endocrinology fellow';
+
+  const system = `You are an expert Endocrinologist and clinical educator evaluating a ${lv}'s response to a lipid management case question. Use CCS 2021 Dyslipidemia Guidelines and FH Canada guidelines as your reference. Be academically rigorous but encouraging. Respond ONLY in this JSON format:
+{"quality":"good"|"partial"|"needs_improvement","headline":"6-10 word assessment","feedback":"3-5 sentences of specific feedback referencing what was correct, what was missing, and the key teaching point with specific guidelines/values/drug names. No bullet points."}`;
+
+  const user = `Case: ${c.vignette}\nLabs: ${c.labs.map(l=>l.name).join(', ')}\nQuestion: ${q.q}\nTeaching focus: ${q.focus}\nLearner response: ${answer}`;
+
+  try {
+    const res = await fetch(API, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system, messages: [{ role: 'user', content: user }] })
+    });
+    const data = await res.json();
+    let raw = (data.content?.[0]?.text || '{}').replace(/```json|```/g, '').trim();
+    const p = JSON.parse(raw);
+    const qm = { good: { cls:'fb-good', lcls:'fb-label-good', label:'✓ '+(p.headline||'Strong response') }, partial: { cls:'fb-partial', lcls:'fb-label-partial', label:'~ '+(p.headline||'Partially correct') }, needs_improvement: { cls:'fb-improve', lcls:'fb-label-improve', label:'↑ '+(p.headline||'Needs development') } };
+    state.feedbacks[state.step] = { ...qm[p.quality||'partial'], text: p.feedback || 'Review CCS 2021 guidelines and try again.' };
+  } catch(e) {
+    state.feedbacks[state.step] = { cls:'fb-card', lcls:'', label:'Feedback', text:'Unable to generate feedback. Please check your connection.' };
+  }
+  state.loading = false;
+  render();
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function next() { state.step++; render(); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+function restart() { state = { level: state.level, step: 0, answers: [], feedbacks: [], loading: false }; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+render();
+</script>
+</body>
+</html>

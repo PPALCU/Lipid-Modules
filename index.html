@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lipid Management — Clinical Reasoning Modules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --blue-mid: #378ADD;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --border: rgba(0,0,0,0.1);
+    --bg: #fafaf8;
+    --white: #ffffff;
+    --radius: 12px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.7;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    background: rgba(250,250,248,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+  .nav-links a { font-size: 14px; color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-pill {
+    font-size: 13px;
+    padding: 6px 16px;
+    background: var(--blue);
+    color: white;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .hero {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    background: var(--blue-light);
+    color: var(--blue);
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    font-weight: 400;
+  }
+
+  .hero p {
+    font-size: 17px;
+    color: var(--text-muted);
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .btn-primary {
+    padding: 12px 28px;
+    background: var(--blue);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+
+  .btn-outline {
+    padding: 12px 28px;
+    background: transparent;
+    color: var(--text);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 400;
+    transition: background 0.15s;
+  }
+  .btn-outline:hover { background: white; }
+
+  .divider-line {
+    max-width: 900px;
+    margin: 0 auto;
+    border: none;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .section { max-width: 900px; margin: 0 auto; padding: 4rem 2rem; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 400;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+  }
+
+  .section-desc {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 580px;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .module-card {
+    background: var(--white);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.2s, transform 0.2s;
+    display: block;
+  }
+
+  .module-card:hover {
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    transform: translateY(-2px);
+  }
+
+  .module-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .module-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .module-icon-blue { background: var(--blue-light); }
+  .module-icon-teal { background: var(--teal-light); }
+
+  .module-tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .tag-pgy3 { background: #EAF3DE; color: #3B6D11; }
+  .tag-fellow { background: var(--blue-light); color: var(--blue); }
+  .tag-both { background: #FAEEDA; color: #854F0B; }
+
+  .module-card h3 { font-size: 16px; font-weight: 500; margin-bottom: 6px; line-height: 1.4; }
+  .module-card p { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.25rem; }
+
+  .module-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .meta-item { display: flex; align-items: center; gap: 4px; }
+
+  .module-cta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--blue);
+    margin-top: 1.25rem;
+  }
+
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .philosophy-item {
+    background: var(--white);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .philosophy-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--blue-mid);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .philosophy-item h4 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .philosophy-item p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  .about-strip {
+    background: var(--white);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (max-width: 600px) {
+    .about-strip { grid-template-columns: 1fr; }
+    .nav-links .hide-mobile { display: none; }
+  }
+
+  .about-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--blue);
+    margin-bottom: 12px;
+  }
+
+  .about-name { font-size: 17px; font-weight: 500; margin-bottom: 4px; }
+  .about-role { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .about-text { font-size: 15px; color: var(--text-muted); line-height: 1.75; }
+
+  .feedback-banner {
+    background: var(--teal-light);
+    border: 0.5px solid rgba(15,110,86,0.2);
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .feedback-banner p { font-size: 15px; color: #085041; }
+  .feedback-banner strong { font-weight: 500; }
+
+  .btn-teal {
+    padding: 10px 22px;
+    background: var(--teal);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  .btn-teal:hover { opacity: 0.88; }
+
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  footer a { color: var(--text-muted); text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-brand">Lipid Rounds</a>
+  <div class="nav-links">
+    <a href="#modules" class="hide-mobile">Modules</a>
+    <a href="#about" class="hide-mobile">About</a>
+    <a href="case-simulator.html" class="nav-pill">Start learning</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">St. Michael's Hospital · University of Toronto</div>
+  <h1>Clinical reasoning in<br>lipid management</h1>
+  <p>AI-powered case modules designed for PGY3 internal medicine residents and endocrinology fellows. Work through real clinical scenarios and get personalized, guideline-referenced feedback.</p>
+  <div class="hero-actions">
+    <a href="case-simulator.html" class="btn-primary">Open case simulator</a>
+    <a href="feedback-tutor.html" class="btn-outline">Try the feedback tutor</a>
+  </div>
+</div>
+
+<hr class="divider-line">
+
+<div class="section" id="modules">
+  <div class="section-label">Learning modules</div>
+  <div class="section-title">Two tools, one curriculum</div>
+  <p class="section-desc">Each module is built around authentic clinical cases grounded in Canadian Cardiovascular Society 2021 Dyslipidemia Guidelines and FH Canada recommendations.</p>
+
+  <div class="cards-grid">
+    <a href="case-simulator.html" class="module-card">
+      <div class="module-card-top">
+        <div class="module-icon module-icon-blue">📋</div>
+        <span class="module-tag tag-both">PGY3 + Fellow</span>
+      </div>
+      <h3>Case-based reasoning simulator</h3>
+      <p>Work through a structured three-question case at your learner level. Receive AI-generated feedback on each response, calibrated to Canadian guidelines.</p>
+      <div class="module-meta">
+        <span class="meta-item">⏱ 20–30 min</span>
+        <span class="meta-item">📊 3 questions</span>
+      </div>
+      <div class="module-cta">Open module →</div>
+    </a>
+
+    <a href="feedback-tutor.html" class="module-card">
+      <div class="module-card-top">
+        <div class="module-icon module-icon-teal">💬</div>
+        <span class="module-tag tag-both">PGY3 + Fellow</span>
+      </div>
+      <h3>Socratic feedback tutor</h3>
+      <p>Select a question and engage in dialogue with an AI tutor. Get guided toward the correct answer through Socratic questioning — answer is revealed after two attempts.</p>
+      <div class="module-meta">
+        <span class="meta-item">⏱ 10–15 min</span>
+        <span class="meta-item">💡 Adaptive feedback</span>
+      </div>
+      <div class="module-cta">Open module →</div>
+    </a>
+  </div>
+</div>
+
+<hr class="divider-line">
+
+<div class="section">
+  <div class="section-label">Teaching philosophy</div>
+  <div class="section-title">How these modules are designed</div>
+  <p class="section-desc">Built on constructivist learning principles — new knowledge is actively built upon what the learner already knows, anchored in real clinical scenarios.</p>
+
+  <div class="philosophy-grid">
+    <div class="philosophy-item">
+      <div class="philosophy-num">01</div>
+      <h4>Authentic cases</h4>
+      <p>Every scenario reflects real clinical presentations, not simplified textbook examples. Labs, comorbidities, and complexity are preserved.</p>
+    </div>
+    <div class="philosophy-item">
+      <div class="philosophy-num">02</div>
+      <h4>Socratic dialogue</h4>
+      <p>When you are wrong, the tutor asks — it does not tell. You are guided toward the answer through targeted questions before correction.</p>
+    </div>
+    <div class="philosophy-item">
+      <div class="philosophy-num">03</div>
+      <h4>Learner-level calibration</h4>
+      <p>Feedback expectations differ between PGY3 residents and Endocrinology fellows. The AI adjusts its evaluation accordingly.</p>
+    </div>
+    <div class="philosophy-item">
+      <div class="philosophy-num">04</div>
+      <h4>Guideline-referenced</h4>
+      <p>All feedback cites CCS 2021 Dyslipidemia Guidelines, FH Canada criteria, and Ontario formulary access requirements where relevant.</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider-line">
+
+<div class="section" id="about">
+  <div class="section-label">About</div>
+  <div class="section-title">Developed by</div>
+
+  <div class="about-strip">
+    <div>
+      <div class="about-avatar">PP</div>
+      <div class="about-name">Dr. P. Palcu</div>
+      <div class="about-role">Clinical Associate, Endocrinology & Metabolism<br>St. Michael's Hospital, Unity Health Toronto<br>University of Toronto</div>
+    </div>
+    <p class="about-text">These modules were developed as part of a commitment to AI-enhanced medical education in Endocrinology. They grew out of formal graduate training in health professions education (MSc, University of Toronto) and a belief that thoughtfully designed technology can extend the reach and impact of high-quality clinical teaching.<br><br>The cases, teaching focus areas, and model answers were developed by Dr. Palcu and are grounded in current Canadian clinical practice guidelines.</p>
+  </div>
+</div>
+
+<div class="section" style="padding-top: 0;">
+  <div class="feedback-banner">
+    <p><strong>Help improve these modules.</strong> If you are a resident or fellow who has completed a case, please share your feedback — it takes 2 minutes and directly shapes future iterations.</p>
+    <a href="https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform" target="_blank" class="btn-teal">Give feedback</a>
+  </div>
+</div>
+
+<footer>
+  <p>Lipid Rounds · St. Michael's Hospital, Unity Health Toronto · University of Toronto · 2025</p>
+  <p style="margin-top: 6px;">For educational use only. Not intended as clinical decision support. <a href="#">Contact</a></p>
+</footer>
+
+</body>
+</html>
